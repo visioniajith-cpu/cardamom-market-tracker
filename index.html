@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ml">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#174c35">
+  <meta name="description" content="Cardamom Rate Tracker - market rates and records">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <title>Cardamom Rate Tracker</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><img src="./assets/icon.svg" alt=""><div><strong>Cardamom Rate Tracker</strong><small>ഏലക്ക വിപണി വിവരങ്ങൾ</small></div></div>
+    <button id="installBtn" class="quiet" hidden>Install App</button>
+  </header>
+
+  <main class="wrap">
+    <section id="authPanel" class="panel auth">
+      <h1>സ്വാഗതം</h1>
+      <p class="muted">വിലകളും വിപണി വിവരങ്ങളും കാണാൻ അക്കൗണ്ടിൽ പ്രവേശിക്കുക.</p>
+      <div class="tabs"><button id="loginTab" class="active">Login</button><button id="signupTab">Register</button></div>
+      <label>ഇമെയിൽ<input id="email" type="email" autocomplete="email" placeholder="name@example.com"></label>
+      <label>പാസ്‌വേഡ്<input id="password" type="password" autocomplete="current-password" placeholder="കുറഞ്ഞത് 6 അക്ഷരങ്ങൾ"></label>
+      <button id="authSubmit" class="primary">Login</button>
+      <p id="authMessage" class="message" aria-live="polite"></p>
+      <p class="tiny muted">രജിസ്ട്രേഷൻ സ്ഥിരീകരണം ഇമെയിലിൽ ആവശ്യമായേക്കാം.</p>
+    </section>
+
+    <section id="appPanel" hidden>
+      <div class="welcome"><div><h1 id="pageTitle">Today's Market</h1><p id="userLabel" class="muted"></p></div><button id="logoutBtn" class="quiet">Logout</button></div>
+      <nav class="nav">
+        <button data-page="today" class="selected">Today's Market</button>
+        <button data-page="history">Market History</button>
+        <button data-page="calculator">Profit Calculator</button>
+        <button data-page="admin" id="adminNav" hidden>Admin</button>
+      </nav>
+
+      <section id="todayPage" class="page">
+        <div class="section-head"><div><h2>ഇന്നത്തെ വിപണി</h2><p class="muted">ഏറ്റവും പുതിയ പ്രസിദ്ധീകരിച്ച നിരക്കുകൾ</p></div><button id="refreshBtn" class="quiet">Refresh</button></div>
+        <div id="latestRate" class="rate-grid"><div class="empty">വില വിവരങ്ങൾ ലഭ്യമല്ല.</div></div>
+      </section>
+
+      <section id="historyPage" class="page" hidden>
+        <div class="section-head"><div><h2>വിപണി ചരിത്രം</h2><p class="muted">മുൻ ദിവസങ്ങളിലെ വിലകൾ</p></div></div>
+        <div class="table-wrap"><table><thead><tr><th>തീയതി</th><th>ലേലം</th><th>കുറഞ്ഞത്</th><th>കൂടിയത്</th><th>ശരാശരി</th></tr></thead><tbody id="historyRows"><tr><td colspan="5">വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു...</td></tr></tbody></table></div>
+      </section>
+
+      <section id="calculatorPage" class="page" hidden>
+        <h2>ലാഭനഷ്ട കാൽക്കുലേറ്റർ</h2>
+        <div class="calc-grid">
+          <label>വാങ്ങിയ വില (₹/kg)<input id="buyPrice" type="number" min="0" step="0.01" value="2500"></label>
+          <label>വിറ്റ വില (₹/kg)<input id="sellPrice" type="number" min="0" step="0.01" value="2800"></label>
+          <label>അളവ് (kg)<input id="quantity" type="number" min="0" step="0.01" value="10"></label>
+        </div>
+        <div class="result"><span>ആകെ ലാഭം / നഷ്ടം</span><strong id="profitResult">₹3,000.00</strong></div>
+        <p class="tiny muted">ഇത് ലളിതമായ കണക്കാണ്. ഗതാഗതം, കമ്മീഷൻ, മറ്റ് ചെലവുകൾ ഉൾപ്പെടുത്തിയിട്ടില്ല.</p>
+      </section>
+
+      <section id="adminPage" class="page" hidden>
+        <h2>Admin Dashboard</h2>
+        <p class="muted">അഡ്മിൻ അനുമതിയുള്ള അക്കൗണ്ടുകൾക്ക് മാത്രമേ ഇവിടെ വില ചേർക്കാനും മാറ്റാനും കഴിയൂ.</p>
+        <form id="rateForm" class="panel">
+          <h3>ദിവസത്തെ വില ചേർക്കുക</h3>
+          <div class="form-grid">
+            <label>തീയതി<input id="rateDate" type="date" required></label>
+            <label>ലേലം / മാർക്കറ്റ്<input id="auction" type="text" placeholder="ഉദാ: ലേലം 1"></label>
+            <label>കുറഞ്ഞ വില (₹/kg)<input id="minPrice" type="number" min="0" step="0.01" required></label>
+            <label>കൂടിയ വില (₹/kg)<input id="maxPrice" type="number" min="0" step="0.01" required></label>
+            <label>ശരാശരി വില (₹/kg)<input id="avgPrice" type="number" min="0" step="0.01" required></label>
+            <label>കുറിപ്പ്<input id="notes" type="text" placeholder="ഐച്ഛികം"></label>
+          </div>
+          <button class="primary" type="submit">Save Market Rate</button>
+          <p id="adminMessage" class="message" aria-live="polite"></p>
+        </form>
+        <h3>വില പുതുക്കാനുള്ള അഡ്മിനുകൾ</h3>
+        <p class="muted">പുതിയ അഡ്മിനെ ചേർക്കുന്നത് Supabase-ലെ സുരക്ഷിതമായ Admin നടപടിയിലൂടെയാണ്. സാധാരണ ഉപയോക്താവിന് സ്വന്തം അനുമതി മാറ്റാനാവില്ല.</p>
+      </section>
+    </section>
+  </main>
+  <footer>Cardamom Rate Tracker · Community market information</footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
